@@ -3,7 +3,7 @@
 <!--
   [연화고 포털 · 업데이트 버전 규칙]
   기능이 추가·변경되면 반드시 사이트 버전을 올리고 업데이트 내역(YEONHWA_VERSION / YEONHWA_CHANGELOG)을 갱신합니다.
-  현재 버전: v2.4.3 (2026.12.18) — 새 기능·단장은 minor+1 (v2.4.0), 버그·문구 수정은 patch+1 (v2.2.1), 대개편은 major+1 (v3.0.0).
+  현재 버전: v2.4.8 (2026.12.19) — 새 기능·단장은 minor+1 (v2.4.0), 버그·문구 수정은 patch+1 (v2.2.1), 대개편은 major+1 (v3.0.0).
   버전 표기는 아래 세 곳에 함께 둡니다: window.__yeonhwa.version · YEONHWA_VERSION · YEONHWA_CHANGELOG[0]
 -->
 <head>
@@ -2639,15 +2639,18 @@ html, body { overflow-x: clip; }  /* 모바일에서 1px 미만 가로 밀림 �
 .ver-rule{margin-top:12px; text-align:center; font-size:10.5px; color:#9A7F8D; line-height:1.7}
 @media (max-width:880px){
   .gnb-util .ver-badge{display:none}
+  /* 모바일 GNB: 버전 뱃지를 탭 위에 겹쳐 띄우지 않고 오른쪽 전용 슬롯에 둬서 급식·매점 같은 탭 글자를 가리지 않게 한다 */
+  .gnb{display:flex; align-items:stretch}
+  .gnb .gnb-in{flex:1 1 auto; min-width:0; padding-right:6px}
   .ver-badge-gnb{
-    display:inline-flex; position:absolute; right:10px; top:50%; transform:translateY(-50%); z-index:2;
-    padding:3px 8px; font-size:10px; gap:4px; line-height:1.4;
+    display:inline-flex; position:static; flex:0 0 auto; align-self:center; transform:none;
+    margin:6px 8px 6px 2px; padding:3px 8px; font-size:10px; gap:4px; line-height:1.4;
     background:rgba(255,250,253,.95); border-color:rgba(255,226,240,.75); color:#8E3E63;
     box-shadow:0 4px 10px -6px rgba(30,8,20,.8);
   }
   .ver-badge-gnb:hover,.ver-badge-gnb:focus-visible{background:#fff; color:var(--pink-ink)}
-  .gnb::after{content:""; position:absolute; right:0; top:0; bottom:0; width:76px; pointer-events:none; background:linear-gradient(90deg, rgba(171,74,121,0), #A54877 45%, #AB4A79 100%); z-index:1}
-  .gnb .gnb-in{padding-right:70px}
+  .gnb::after{content:none}
+  .gnb .gnb-in{-webkit-mask-image:linear-gradient(90deg,#000 90%,rgba(0,0,0,.18) 100%); mask-image:linear-gradient(90deg,#000 90%,rgba(0,0,0,.18) 100%)}
 }
 @media (max-width:760px){
   .ver-badge{padding:5px 9px; font-size:10.5px}
@@ -5250,6 +5253,7 @@ table.roster tbody tr[data-hompy]{cursor:pointer}
       paintSync();
       renderRosterRows();
       if (typeof paintSheetSyncUi === 'function') { paintSheetSyncUi(); }
+      try { refreshTodo(); } catch (e) {}
     });
   }
 
@@ -5344,6 +5348,7 @@ table.roster tbody tr[data-hompy]{cursor:pointer}
       upsertRoster({ name: card.name, grade: card.grade, club: card.club, code: code, role: card.role || '재학생' }, true);
       clearTimeout(pushTimer); pushTimer = null;
     }
+    try { refreshTodo(); } catch (e) {}
     return true;
   }
 
@@ -8428,11 +8433,37 @@ table.roster tbody tr[data-hompy]{cursor:pointer}
     if (!m.length) { return '⚠️ 학생증 학번이 아직 발급되지 않았어요!'; }
     return '⚠️ 학생증 ' + m.join('·') + '이(가) 비어 있어요!';
   }
+  /* 임관표(로컬 + 구글 시트)에 내 학번이 이미 올라가 있는지 */
+  function rosterHasMyCode() {
+    if (!card.code) { return false; }
+    var c = String(card.code).toUpperCase(), hit = false;
+    mergedRoster().forEach(function (s) {
+      if (!hit && s && s.code && String(s.code).toUpperCase() === c) { hit = true; }
+    });
+    if (hit) { return true; }
+    sheetRows.forEach(function (s) {
+      if (!hit && s && s.code && String(s.code).toUpperCase() === c) { hit = true; }
+    });
+    return hit;
+  }
+  /* 다른 브라우저·기기에서 자동 재발급·기존 학번 복원으로 불러온 기존 재학생인지.
+     이 브라우저에서 새로 뽑은 학번(yeonhwa.card.own.v1)은 신규 발급 학생이므로 제외하고,
+     임관표에 같은 학번이 이미 있는 재학생은 이미 저장·동의·서명을 마친 것으로 본다. */
+  function isExistingStudentCard() {
+    if (!card.code || cardMissingFields().length) { return false; }
+    if (isOwnCardCode(card.code)) { return false; }
+    return rosterHasMyCode();
+  }
   function todoStates() {
     var un = noticesUnread();
     var miss = cardMissingFields();
-    var signed = !!pledge;
-    var agree = pledgeAgreed();
+    var existing = isExistingStudentCard();   /* 기존 재학생 — 다른 기기·브라우저에서 불러온 카드 */
+    var savedNow = cardSaved();
+    var signedNow = !!pledge;
+    var agreeNow = pledgeAgreed();
+    var agree = agreeNow || existing;
+    var signed = signedNow || existing;
+    var saved = savedNow || (existing && !!card.code);
     return {
       notices: {
         ok: un === 0,
@@ -8443,17 +8474,18 @@ table.roster tbody tr[data-hompy]{cursor:pointer}
         desc: miss.length ? miss.join('·') + '이(가) 비어 있어요' : (card.name + ' · ' + card.grade + '학년 · ' + card.club)
       },
       saved: {
-        ok: cardSaved(),
+        ok: saved,
         desc: !card.code ? '학생증을 발급하면 저장할 수 있어요'
-          : (cardSaved() ? 'PNG 저장 완료 · 내일부터 이 카드로 등교' : 'PNG로 저장 안 함 · 내일 등교 불가!')
+          : (savedNow ? 'PNG 저장 완료 · 내일부터 이 카드로 등교'
+            : (existing ? '기존 재학생 · 저장된 학생증으로 등교' : 'PNG로 저장 안 함 · 내일 등교 불가!'))
       },
       agree: {
         ok: agree,
-        desc: agree ? '제1조~제4조 동의 완료' : '아직 동의 체크를 하지 않았어요'
+        desc: agree ? (agreeNow ? '제1조~제4조 동의 완료' : '기존 재학생 · 제1조~제4조 동의 완료') : '아직 동의 체크를 하지 않았어요'
       },
       pledge: {
         ok: signed,
-        desc: signed ? prettyDate(pledge.date) + ' 서명 완료' : '아직 서명 전이에요'
+        desc: signed ? (signedNow ? prettyDate(pledge.date) + ' 서명 완료' : '기존 재학생 · 서명 완료') : '아직 서명 전이에요'
       }
     };
   }
@@ -10805,10 +10837,19 @@ table.roster tbody tr[data-hompy]{cursor:pointer}
   }
 
   /* 업데이트 규칙: 기능이 추가·변경되면 YEONHWA_VERSION을 올리고 YEONHWA_CHANGELOG 맨 위에 내역을 추가합니다. */
-  var YEONHWA_VERSION = '2.4.7';
+  var YEONHWA_VERSION = '2.4.8';
   var YEONHWA_CHANGELOG = [
     {
-      ver: '2.4.7', date: '2026.12.19', tag: 'LATEST',
+      ver: '2.4.8', date: '2026.12.19', tag: 'LATEST',
+      title: '✅ 재학생 준비 체크리스트 보완 · 📱 모바일 상단 버전 뱃지 겹침 정리',
+      items: [
+        '✅ 이미 임관표에 등록된 기존 재학생이 다른 브라우저·기기에서 열거나 🪪 자동 재발급·기존 학번 복원으로 학생증을 불러오면, 포털 준비 체크리스트의 학생증 이미지 저장 · 서약 조항 동의 · 입학 서약서 전자서명이 ✅ 완료로 표시돼요',
+        '방금 이 브라우저에서 새로 발급한 학생증은 지금처럼 미완료 항목으로 안내하고, 기존 재학생도 학생증 PNG 다시 저장 · 서약서 다시 서명은 언제든 할 수 있어요',
+        '📱 모바일 상단 네비게이션 바의 버전 뱃지가 급식·매점 같은 탭 글자를 가리지 않도록 오른쪽 전용 자리에 배치했어요'
+      ]
+    },
+    {
+      ver: '2.4.7', date: '2026.12.19', tag: '',
       title: '🔍 전체 점검·수정 — 💌 건의함 신설 · 🪪 학생증 카드 등교 인증 연동 · 학번·발급 안정화',
       items: [
         '💌 포털에 건의함이 생겼어요 — 분류(기능 추가 · 불편·오류 · 학교 생활 · 기타)를 골라 500자까지 남기면 #💌｜피클-건의함에 접수 카드가 뜨고 구글 시트 건의함 탭에 자동 기록돼요',
