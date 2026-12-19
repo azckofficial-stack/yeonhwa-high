@@ -2868,6 +2868,47 @@ table.roster tbody tr[data-hompy]{cursor:pointer}
   .hm-brand em{display:none}
   table.roster td:nth-child(3) .roster-hompy{vertical-align:0; margin-left:3px}
 }
+/* ========== 💌 건의함 (포털 → 피클 건의함 · 구글 시트 건의함 탭) ========== */
+.sg-card{
+  background:var(--paper); border:1px solid var(--line); border-radius:var(--r); padding:22px 24px;
+  box-shadow:var(--shadow-soft); max-width:820px; margin:0 auto;
+}
+.sg-who{
+  display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; margin-bottom:14px;
+  font-size:13.5px; color:var(--muted);
+}
+.sg-who b{color:var(--pink-ink)}
+.sg-chip{display:inline-flex; align-items:center; gap:4px; padding:2px 10px; border-radius:999px;
+  background:var(--pink-mist); border:1px solid var(--line); color:var(--pink-ink); font-size:12px; font-weight:700}
+.sg-cats{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px}
+.sg-cat{
+  appearance:none; border:1px solid var(--line); background:#fff; color:var(--muted);
+  border-radius:999px; padding:7px 14px; font-size:13.5px; font-weight:700; cursor:pointer;
+  transition:background .18s, color .18s, border-color .18s;
+}
+.sg-cat:hover{border-color:var(--pink); color:var(--pink-ink)}
+.sg-cat.is-on{background:var(--pink); border-color:var(--pink); color:#fff; box-shadow:0 6px 14px -10px rgba(192,92,140,.6)}
+.sg-text{
+  width:100%; min-height:124px; resize:vertical; border:1px solid var(--line); border-radius:16px;
+  background:#FFFDFE; color:var(--ink); font-family:inherit; font-size:15px; line-height:1.7; padding:13px 15px;
+}
+.sg-text:focus{outline:none; border-color:var(--pink); box-shadow:0 0 0 4px rgba(247,168,208,.22)}
+.sg-text::placeholder{color:#B8A2AF}
+.sg-foot{display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin-top:12px}
+.sg-count{font-size:12.5px; color:var(--muted); font-variant-numeric:tabular-nums}
+.sg-count b{color:var(--pink-ink)}
+.sg-count.is-over b{color:#C0392B}
+.sg-msg{flex:1; min-width:120px; font-size:13px; line-height:1.5; color:var(--muted)}
+.sg-msg.is-ok{color:#3F8A68; font-weight:700}
+.sg-msg.is-warn{color:#B4661F; font-weight:700}
+.sg-msg.is-busy{color:#9A7F8D}
+.sg-submit{margin-left:auto}
+.sg-note{margin:12px auto 0; max-width:820px; text-align:center; font-size:12.5px; color:var(--muted); line-height:1.65}
+@media (max-width:560px){
+  .sg-card{padding:16px 14px; border-radius:20px}
+  .sg-submit{margin-left:0; width:100%}
+  .sg-text{min-height:110px; font-size:14.5px}
+}
 </style>
 </head>
 <body>
@@ -3112,6 +3153,7 @@ table.roster tbody tr[data-hompy]{cursor:pointer}
         <a href="#schedule">일정표</a>
         <a href="#cafeteria">급식·매점</a>
         <a href="#roster">임관표</a>
+        <a href="#suggest">💌 건의함</a>
         <a href="#hompy">🏠 내 홈피</a>
         <a href="#student-id">학생증 발급</a>
         <a href="#documents">서약서·서류함</a>
@@ -4365,6 +4407,37 @@ table.roster tbody tr[data-hompy]{cursor:pointer}
         </div>
       </div>
     </section>
+
+    <!-- 💌 건의함 -->
+    <section class="sec" id="suggest">
+      <div class="wrap">
+        <div class="sec-head" data-reveal>
+          <p class="eyebrow">Suggest Box</p>
+          <h2 class="sec-title">💌 건의함</h2>
+          <p class="sec-lead">불편한 점 · 바라는 기능 · 학교생활 아이디어를 편하게 남겨 주세요. 접수된 건의는 <b>#💌｜피클-건의함</b> 채널에 카드로 뜨고, 구글 시트 <b>건의함</b> 탭에도 자동으로 기록돼요.</p>
+        </div>
+        <div class="sg-card" data-reveal>
+          <div class="sg-who" id="sgWho">
+            <span class="sg-chip">🪪 <b id="sgWhoName">학생증 확인 전</b></span>
+            <span id="sgWhoSub">학생증을 발급하면 학생증 이름으로 건의가 접수돼요.</span>
+          </div>
+          <div class="sg-cats" id="sgCats" role="radiogroup" aria-label="건의 분류">
+            <button class="sg-cat is-on" type="button" role="radio" aria-checked="true" data-sg-cat="기능 추가">✨ 기능 추가</button>
+            <button class="sg-cat" type="button" role="radio" aria-checked="false" data-sg-cat="불편·오류">🛠️ 불편·오류</button>
+            <button class="sg-cat" type="button" role="radio" aria-checked="false" data-sg-cat="학교 생활">🏫 학교 생활</button>
+            <button class="sg-cat" type="button" role="radio" aria-checked="false" data-sg-cat="기타">💬 기타</button>
+          </div>
+          <label class="sr-only" for="sgContent">건의 내용</label>
+          <textarea class="sg-text" id="sgContent" maxlength="500" placeholder="예: 매점·급식실 채널에 주문 알림이 뜨는 시간을 조금 더 길게 보여 주세요! (500자까지)" aria-describedby="sgCount sgMsg"></textarea>
+          <div class="sg-foot">
+            <span class="sg-count" id="sgCount"><b>0</b>/500</span>
+            <span class="sg-msg" id="sgMsg" role="status" aria-live="polite"></span>
+            <button class="btn btn-primary sg-submit" id="sgSubmit" type="button">💌 건의 남기기</button>
+          </div>
+        </div>
+        <p class="sg-note">🪪 학생증 이름으로 접수돼요 · 디코 채널에서도 <b>!건의 [내용]</b>으로 남길 수 있어요</p>
+      </div>
+    </section>
   </main>
 
   <footer class="site-foot">
@@ -5253,6 +5326,7 @@ table.roster tbody tr[data-hompy]{cursor:pointer}
     if (String(card.code || '').toUpperCase() === code) { return false; }
     card.code = code;
     if (row.at) { card.issuedAt = row.at; }
+    setOwnCardCode('');
     saveCard();
     var noEl = $('#scNo');
     if (noEl) { noEl.textContent = card.code; }
@@ -5438,6 +5512,10 @@ table.roster tbody tr[data-hompy]{cursor:pointer}
     var byCode = /^YH-[1-3]\d{3}-[A-Z0-9]{4}$/.test(codeKey);
     var name = text.slice(0, 12);
     if (!text) { setMsg('⚠️ 본인 학번(YH-...) 또는 이름을 입력해 주세요.', 'warn'); return Promise.resolve(false); }
+    if (!byCode && /^YH-/i.test(codeKey)) {
+      setMsg('⚠️ 학번 형식이 올바르지 않아요. YH-3001-G32K 처럼 본인 학번을 다시 확인해 주세요.', 'warn');
+      return Promise.resolve(false);
+    }
     if (!byCode && !isAllowedStudent(name)) {
       setMsg('🚫 사용할 수 없는 이름이에요! 본인 이름(한글 2~6자 · 영문 2~10자) 또는 본인 학번(YH-...)을 다시 확인해 주세요.', 'warn');
       return Promise.resolve(false);
@@ -5474,6 +5552,7 @@ table.roster tbody tr[data-hompy]{cursor:pointer}
       };
       saveCard();
       setSkip('');
+      setOwnCardCode('');
       if (oldCode && oldCode.toUpperCase() !== card.code) { demoteRoster(oldCode); }
       var cu = card.code;
       if (readGoneList().indexOf(cu) >= 0) {
@@ -6014,12 +6093,14 @@ table.roster tbody tr[data-hompy]{cursor:pointer}
       if (!card.code) {
         card = { name: info.name, grade: info.grade, club: info.club, code: info.code, role: '재학생', issuedAt: Date.now() };
         saveCard();
+        setOwnCardCode('');
         isMine = true;
       } else if (!isMine && sameName) {
         /* 초기화·재발급 뒤 예전 카드 QR로 등교 — QR의 학번은 시트에 이미 있는 공식 학번일 수 있으니 그 학번으로 맞춘다 */
         var oldCode = card.code;
         card.code = String(info.code).toUpperCase();
         saveCard();
+        setOwnCardCode('');
         demoteRoster(oldCode);
         var noEl = $('#scNo');
         if (noEl) { noEl.textContent = card.code; }
@@ -6031,6 +6112,7 @@ table.roster tbody tr[data-hompy]{cursor:pointer}
         role: isMine ? (card.role || '재학생') : '재학생'
       }, isMine);
       var att = markAttendance();
+      postCardAttendance(info);
       SCANNING[mode] = false;
       setScanBusy(mode, false);
       setScanLabel(mode, '✅ 등교 승인 완료');
@@ -6372,7 +6454,7 @@ table.roster tbody tr[data-hompy]{cursor:pointer}
      임관표 시트·공지 열람 기록·환경설정은 그대로 둡니다. */
   var SESSION_CLEAR_KEYS = [
     AUTH_KEY, 'yeonhwa.auth.v1', DEVICE_KEY,
-    CARD_KEY, 'yh_card_v1', CARD_SAVED_KEY, BIO_KEY,
+    CARD_KEY, 'yh_card_v1', CARD_SAVED_KEY, BIO_KEY, 'yeonhwa.card.own.v1',
     'yeonhwa.pledge.v1', ATT_KEY, GATE_KEY, INVITE_KEY,
     ROSTER_KEY, ROSTER_SKIP_KEY, ROSTER_GONE_KEY,
     'yeonhwa.hompy.v1', 'yeonhwa.hompy.gb.v1', 'yh_gram_me_v1',
@@ -6512,6 +6594,7 @@ table.roster tbody tr[data-hompy]{cursor:pointer}
     if (!same) {
       card.code = String(row.code).toUpperCase();      /* 시트의 기존 학번을 그대로 복원 */
       if (row.at) { card.issuedAt = row.at; }
+      setOwnCardCode('');                              /* 임관표 공식 학번 → 학년을 바꿔도 유지 */
       saveCard();
       var noEl = $('#scNo');
       if (noEl) { noEl.textContent = card.code; }      /* 화면 학번도 바로 바뀌게 */
@@ -6522,6 +6605,15 @@ table.roster tbody tr[data-hompy]{cursor:pointer}
 
   /* 새 학생증 학번 — YH-{학년}{001~999 랜덤 3자리}-{랜덤 4자리} (예: YH-3247-K9P2).
      학생마다 앞숫자까지 달라지게 뽑고, 이미 시트·임관표에 있는 학번과는 겹치지 않게 다시 뽑아요. */
+  var CARD_OWN_KEY = 'yeonhwa.card.own.v1';   /* 이 기기에서 새로 뽑은(임관표에서 가져온 게 아닌) 학번 */
+  function setOwnCardCode(code) {
+    if (code) { lsSetRaw(CARD_OWN_KEY, String(code).toUpperCase()); }
+    else { lsDel(CARD_OWN_KEY); }
+  }
+  function isOwnCardCode(code) {
+    var v = lsGet(CARD_OWN_KEY) || '';
+    return !!(code && v && String(v).toUpperCase() === String(code).toUpperCase());
+  }
   function codeTakenInRoster(code) {
     var c = String(code || '').toUpperCase();
     if (!c) { return false; }
@@ -6553,6 +6645,7 @@ table.roster tbody tr[data-hompy]{cursor:pointer}
     }
     card.code = code;
     card.issuedAt = Date.now();
+    setOwnCardCode(code);          /* 이 기기에서 새로 뽑은 학번 → 학년을 바꿀 때 다시 뽑을 수 있음 */
   }
   function renderCard() {
     var nameEl = $('#scName'), gradeEl = $('#scGrade'), clubEl = $('#scClub'), noEl = $('#scNo'), iniEl = $('#scInitial');
@@ -6592,6 +6685,7 @@ table.roster tbody tr[data-hompy]{cursor:pointer}
     paintSheetSyncUi();
     renderKeyCards();
     refreshTodo();
+    if (typeof sgPaintWho === 'function') { sgPaintWho(); }
     if (typeof hompyTouch === 'function') { hompyTouch(); }
   }
   function initCard() {
@@ -6613,7 +6707,20 @@ table.roster tbody tr[data-hompy]{cursor:pointer}
     });
     gradeBtns.forEach(function (b) {
       on(b, 'click', function () {
-        card.grade = b.getAttribute('data-grade');
+        var newGrade = b.getAttribute('data-grade');
+        /* 학년을 바꿨는데 "이 기기에서 새로 뽑은" 내 학번이면 → 새 학년에 맞는 학번으로 다시 뽑고,
+           방금 시트에 올라간 옛 학번 행은 정리한다. (임관표에서 가져온 공식 학번은 그대로 둠) */
+        if (card.code && newGrade && card.grade !== newGrade &&
+            String(card.code).charAt(3) !== String(newGrade) && isOwnCardCode(card.code)) {
+          var oldCode = String(card.code).toUpperCase();
+          var wasInSheet = sheetRows.some(function (s) { return s && s.code && String(s.code).toUpperCase() === oldCode; });
+          card.code = ''; card.issuedAt = 0; setOwnCardCode('');
+          sheetRows = sheetRows.filter(function (s) { return !(s && s.code && String(s.code).toUpperCase() === oldCode); });
+          var rl = readRoster().filter(function (s) { return !(s && s.code && String(s.code).toUpperCase() === oldCode); });
+          saveRoster(rl);
+          if (wasInSheet) { addGoneCode(oldCode); sheetPost({ action: 'delete', code: oldCode }).catch(function () {}); }
+        }
+        card.grade = newGrade;
         if (card.name && card.grade && card.club) { ensureCode(); }
         syncOpts(); renderCard();
       });
@@ -6691,6 +6798,7 @@ table.roster tbody tr[data-hompy]{cursor:pointer}
       setSkip('');                   /* 초기화 후 재등록이 '내리기' 표시에 막히지 않도록 */
       card = { name: '', grade: '', club: '', code: '', role: '재학생', issuedAt: 0 };
       nameEl.value = '';
+      setOwnCardCode('');
       saveCard();
       syncOpts();
       demoteRoster(oldCode);
@@ -10558,11 +10666,159 @@ table.roster tbody tr[data-hompy]{cursor:pointer}
   }
 
   /* ========== 사이트 버전 · 업데이트 내역 ========== */
+  /* ========== 🪪 포털 학생증 카드 등교 인증 → 피클 봇 기록 ==========
+     학생증 QR을 찍어 등교하면 봇(/api/attendance-card)이 오늘 카드 인증을 기록해,
+     디코 `!출석` 카드가 “카드 인증 완료 / 아직 인증 전”을 구분해 보여 줘요. */
+  var ATTENDANCE_CARD_API = 'https://pickle-discord-bot.onrender.com/api/attendance-card';
+  var ATTENDANCE_CARD_TIMEOUT = 25000;
+  var lastCardAttendanceSig = '';
+  function postCardAttendance(info) {
+    if (typeof fetch !== 'function' || !info || !info.name || !info.code) { return Promise.resolve(null); }
+    var code = String(info.code).toUpperCase();
+    var sig = code + '|' + kstDate();
+    if (sig === lastCardAttendanceSig) { return Promise.resolve(null); }
+    var opts = {
+      method: 'POST', mode: 'cors', cache: 'no-store',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: info.name, code: code })
+    };
+    var ctrl = null;
+    if (typeof AbortController === 'function') { ctrl = new AbortController(); opts.signal = ctrl.signal; }
+    var req = fetch(ATTENDANCE_CARD_API, opts).then(function (r) { return r.json(); });
+    var timeout = new Promise(function (resolve) {
+      var timer = setTimeout(function () {
+        if (ctrl) { try { ctrl.abort(); } catch (e) {} }
+        resolve(null);
+      }, ATTENDANCE_CARD_TIMEOUT);
+      req.then(function () { clearTimeout(timer); }, function () { clearTimeout(timer); });
+    });
+    return Promise.race([req, timeout]).then(function (d) {
+      if (d && d.ok) {
+        lastCardAttendanceSig = sig;
+        /* 등교 플래시 카드는 스캔 끝나고 0.6초 뒤에 뜨므로 그 뒤에 문구를 붙인다 */
+        setTimeout(function () {
+          var onDaily = !!(dailyGate && !dailyGate.hidden);
+          var el = onDaily ? $('#dFlashInfo') : flashInfo;
+          if (el && String(el.textContent || '').indexOf('카드 등교 인증') < 0) {
+            el.textContent = String(el.textContent || '') + ' · 🪪 카드 등교 인증 완료';
+          }
+        }, 800);
+      }
+      return d;
+    }).catch(function () { return null; });
+  }
+
+  /* ========== 💌 건의함 (포털 → 피클 봇 /api/suggestion → #💌｜피클-건의함 · 시트 건의함 탭) ========== */
+  var SUGGEST_API = 'https://pickle-discord-bot.onrender.com/api/suggestion';
+  var SUGGEST_TIMEOUT = 25000;
+  var sgState = { cat: '기능 추가', busy: false };
+  function sgSetMsg(text, kind) {
+    var el = $('#sgMsg');
+    if (!el) { return; }
+    el.textContent = text || '';
+    el.classList.remove('is-ok', 'is-warn', 'is-busy');
+    if (kind) { el.classList.add('is-' + kind); }
+  }
+  function sgPaintWho() {
+    var n = $('#sgWhoName'), s = $('#sgWhoSub');
+    if (!n) { return; }
+    if (cardComplete()) {
+      n.textContent = card.name;
+      if (s) { s.textContent = card.grade + '학년 · ' + card.club + ' · ' + card.code; }
+    } else {
+      n.textContent = '학생증 확인 전';
+      if (s) { s.textContent = '학생증을 먼저 발급하면 학생증 이름으로 건의가 접수돼요.'; }
+    }
+  }
+  function sgUpdateCount() {
+    var ta = $('#sgContent'), cnt = $('#sgCount');
+    if (!ta) { return; }
+    var n = (ta.value || '').length;
+    if (cnt) {
+      cnt.innerHTML = '<b>' + n + '</b>/500';
+      cnt.classList.toggle('is-over', n > 500);
+    }
+  }
+  function sgSubmit() {
+    if (sgState.busy) { return; }
+    var ta = $('#sgContent'), btn = $('#sgSubmit');
+    var content = String((ta && ta.value) || '').replace(/\r\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+    if (!content) { sgSetMsg('건의 내용을 먼저 적어 주세요.', 'warn'); if (ta) { try { ta.focus(); } catch (e) {} } return; }
+    if (content.length > 500) { sgSetMsg('건의는 500자까지 적을 수 있어요 (지금 ' + content.length + '자).', 'warn'); return; }
+    if (!cardComplete()) { sgSetMsg('🪪 학생증을 먼저 발급해 주세요 — 학생증 이름으로 건의가 접수돼요.', 'warn'); return; }
+    if (!isAllowedStudent(card.name)) { sgSetMsg(NOT_ALLOWED_MSG, 'warn'); return; }
+    sgState.busy = true;
+    if (btn) { btn.disabled = true; btn.textContent = '💌 접수 중…'; }
+    sgSetMsg('⏳ 건의를 접수하는 중…', 'busy');
+    var opts = {
+      method: 'POST', mode: 'cors', cache: 'no-store',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: card.name, code: card.code, category: sgState.cat, content: content })
+    };
+    var ctrl = null;
+    if (typeof AbortController === 'function') { ctrl = new AbortController(); opts.signal = ctrl.signal; }
+    var req = fetch(SUGGEST_API, opts).then(function (r) { return r.json(); });
+    var timeout = new Promise(function (resolve) {
+      var timer = setTimeout(function () {
+        if (ctrl) { try { ctrl.abort(); } catch (e) {} }
+        resolve(null);
+      }, SUGGEST_TIMEOUT);
+      req.then(function () { clearTimeout(timer); }, function () { clearTimeout(timer); });
+    });
+    return Promise.race([req, timeout]).then(function (d) {
+      if (d && d.ok) {
+        sgSetMsg('💌 건의 #' + d.id + '로 접수됐어요! #💌｜피클-건의함 · 시트 건의함 탭에 기록됐어요.', 'ok');
+        if (ta) { ta.value = ''; }
+        sgUpdateCount();
+      } else if (d && d.reason) {
+        sgSetMsg('접수하지 못했어요 — ' + d.reason, 'warn');
+      } else {
+        sgSetMsg('접수 연결이 늦어지고 있어요… 잠시 뒤 다시 눌러 주세요.', 'warn');
+      }
+    }).catch(function () {
+      sgSetMsg('접수 연결이 늦어지고 있어요… 잠시 뒤 다시 눌러 주세요.', 'warn');
+    }).then(function () {
+      sgState.busy = false;
+      if (btn) { btn.disabled = false; btn.textContent = '💌 건의 남기기'; }
+    });
+  }
+  function initSuggest() {
+    var ta = $('#sgContent');
+    if (!ta) { return; }
+    sgPaintWho(); sgUpdateCount();
+    $$('#sgCats .sg-cat').forEach(function (b) {
+      on(b, 'click', function () {
+        sgState.cat = b.getAttribute('data-sg-cat') || '기타';
+        $$('#sgCats .sg-cat').forEach(function (x) {
+          var on_ = x === b;
+          x.classList.toggle('is-on', on_);
+          x.setAttribute('aria-checked', on_ ? 'true' : 'false');
+        });
+      });
+    });
+    on(ta, 'input', sgUpdateCount);
+    var btn = $('#sgSubmit');
+    if (btn) { on(btn, 'click', sgSubmit); }
+    on(ta, 'keydown', function (e) {
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); sgSubmit(); }
+    });
+  }
+
   /* 업데이트 규칙: 기능이 추가·변경되면 YEONHWA_VERSION을 올리고 YEONHWA_CHANGELOG 맨 위에 내역을 추가합니다. */
-  var YEONHWA_VERSION = '2.4.6';
+  var YEONHWA_VERSION = '2.4.7';
   var YEONHWA_CHANGELOG = [
     {
-      ver: '2.4.6', date: '2026.12.19', tag: 'LATEST',
+      ver: '2.4.7', date: '2026.12.19', tag: 'LATEST',
+      title: '🔍 전체 점검·수정 — 💌 건의함 신설 · 🪪 학생증 카드 등교 인증 연동 · 학번·발급 안정화',
+      items: [
+        '💌 포털에 건의함이 생겼어요 — 분류(기능 추가 · 불편·오류 · 학교 생활 · 기타)를 골라 500자까지 남기면 #💌｜피클-건의함에 접수 카드가 뜨고 구글 시트 건의함 탭에 자동 기록돼요',
+        '🪪 학생증 QR로 등교하면 봇이 오늘 카드 등교 인증을 기록해요 — 디코 !출석 카드가 “카드 인증 완료 / 아직 인증 전”을 구분해서 보여 줘요',
+        '🔢 학년을 바꾸면 아직 임관표에 올리지 않은 학번은 새 학년에 맞게 다시 발급돼요',
+        '🎫 자동 재발급·입학 코드·시트 동기화 안내 문구와 모바일 화면을 다듬었어요'
+      ]
+    },
+    {
+      ver: '2.4.6', date: '2026.12.19', tag: '',
       title: '☕ LOTUS CAFE 키오스크 — 메가커피·컴포즈처럼 카테고리·장바구니·옵션·진짜 컵 제조 연출 · 💳🛎 디코 실시간 알림',
       items: [
         '🥤 메가커피·컴포즈 스타일 키오스크로 바뀌었어요 — 상단 카테고리 탭(전체 · 커피 · 라떼·논커피 · 스무디·에이드 · 디저트) + 메뉴 카드 그리드, 하단 고정 주문 바(담은 메뉴 수 · 총 금액 · 주문하기)',
@@ -10721,6 +10977,7 @@ table.roster tbody tr[data-hompy]{cursor:pointer}
     renderBioSetup();
     initRoster();
     initCard();
+    initSuggest();
     initPledge();
     initDocFolder();
     initNoticeModal();
